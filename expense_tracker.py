@@ -8,7 +8,9 @@ def show_menu():
     print("3. Total Expense")
     print("4. Delete Expense")
     print("5. Search by Category")
-    print("6. Exit")
+    print("6. Category Totals")
+    print("7. Monthly Summary")
+    print("8. Exit")
 
 expenses = []
 
@@ -28,7 +30,12 @@ while True:
     choice = input("Enter your choice: ")
 
     if choice == "1":
-        amount = float(input("Enter amount: "))
+        try:
+           amount = float(input("Enter amount: "))
+        except ValueError:
+           print("Please enter a valid number")
+           continue
+       
         category = input("Enter category (food/travel/etc): ")
         date = datetime.date.today()
         expense=(amount, category, date)
@@ -80,6 +87,38 @@ while True:
             print("No records found")
 
     elif choice == "6":
+        category_totals = {}
+
+        for exp in expenses:
+            category = exp[1]
+            amount = exp[0]
+
+            if category in category_totals:
+                category_totals[category] += amount
+            else:
+                category_totals[category] = amount
+
+        print("\nCategory-wise Totals:")
+        for category, total in category_totals.items():
+            print(f"{category}: {total}")
+
+    elif choice == "7":
+        import datetime
+
+        current_month = datetime.date.today().month
+        current_year = datetime.date.today().year
+
+        monthly_total = 0
+
+        for exp in expenses:
+            expense_date = datetime.datetime.strptime(str(exp[2]), "%Y-%m-%d").date()
+
+            if expense_date.month == current_month and expense_date.year == current_year:
+                monthly_total += exp[0]
+
+        print(f"Total spent this month: {monthly_total}")
+
+    elif choice == "8":
         print("Goodbye!")
         break
 
